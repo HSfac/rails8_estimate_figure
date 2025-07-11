@@ -1,0 +1,96 @@
+<!-- 회원가입 버튼 -->
+<%- if devise_mapping.registerable? && controller_name != 'registrations' %>
+  <a href="<%= new_registration_path(resource_name) %>" class="auth-link-btn primary">
+    회원가입
+  </a>
+<% end %>
+
+<!-- 로그인 버튼 -->
+<%- if controller_name != 'sessions' %>
+  <a href="<%= new_session_path(resource_name) %>" class="auth-link-btn secondary">
+    로그인
+  </a>
+<% end %>
+
+<!-- 비밀번호 재설정 버튼 -->
+<%- if devise_mapping.recoverable? && controller_name != 'passwords' && controller_name != 'registrations' %>
+  <br>
+  <a href="<%= new_password_path(resource_name) %>" class="auth-link-btn secondary">
+    비밀번호를 잊으셨나요?
+  </a>
+<% end %>
+
+<!-- 이메일 인증 재전송 버튼 - 로그인 페이지에서는 표시하지 않음 -->
+<%- if devise_mapping.confirmable? && controller_name != 'confirmations' && controller_name != 'sessions' %>
+  <a href="<%= new_confirmation_path(resource_name) %>" class="auth-link-btn secondary">
+    인증 이메일 재전송
+  </a>
+<% end %>
+
+<!-- 언락 버튼 -->
+<%- if devise_mapping.lockable? && resource_class.unlock_strategy_enabled?(:email) && controller_name != 'unlocks' %>
+  <a href="<%= new_unlock_path(resource_name) %>" class="auth-link-btn secondary">
+    계정 잠금 해제
+  </a>
+<% end %>
+
+<style>
+/* 간단하고 안전한 링크 버튼 스타일 - 우선순위 강화 */
+.auth-link-btn {
+  display: inline-block !important;
+  padding: 10px 20px !important;
+  margin: 5px !important;
+  border: 2px solid #2563eb !important;
+  border-radius: 8px !important;
+  text-decoration: none !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  transition: all 0.2s ease !important;
+  background: white !important;
+  color: #2563eb !important;
+  cursor: pointer !important;
+  position: relative !important;
+  z-index: 999 !important;
+  pointer-events: auto !important;
+  outline: none !important;
+}
+
+.auth-link-btn.primary {
+  background: #2563eb !important;
+  color: white !important;
+}
+
+.auth-link-btn.primary:hover {
+  background: #1d4ed8 !important;
+  border-color: #1d4ed8 !important;
+}
+
+.auth-link-btn.secondary {
+  background: white !important;
+  color: #2563eb !important;
+}
+
+.auth-link-btn.secondary:hover {
+  background: #2563eb !important;
+  color: white !important;
+}
+
+/* 모든 상태에서 클릭 가능하도록 강제 */
+.auth-link-btn:focus,
+.auth-link-btn:active,
+.auth-link-btn:visited {
+  pointer-events: auto !important;
+  z-index: 999 !important;
+  position: relative !important;
+}
+
+/* 모바일 반응형 */
+@media (max-width: 480px) {
+  .auth-link-btn {
+    display: block !important;
+    width: 100% !important;
+    text-align: center !important;
+    margin: 5px 0 !important;
+  }
+}
+</style>

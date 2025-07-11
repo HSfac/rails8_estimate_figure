@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>AI 기반 프로젝트 견적 서비스</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    
+    <%= yield :head %>
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    
+    <%# JavaScript with importmap %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="<%= (controller_name == 'sessions' && action_name == 'new') || (controller_name == 'registrations' && action_name == 'new') ? 'min-h-screen' : 'min-h-screen flex flex-col bg-gray-50' %>">
+    <% unless controller_name == 'chat' || (controller_name == 'sessions' && action_name == 'new') || (controller_name == 'registrations' && action_name == 'new') %>
+      <%# 사이드바 오버레이 %>
+      <div id="mobile-sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden lg:hidden"></div>
+      
+      <%# 모바일 사이드바 %>
+      <div id="mobile-sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white shadow-xl transform -translate-x-full transition-transform duration-300 lg:hidden">
+        <div class="flex items-center justify-between h-16 px-6 border-b">
+          <div class="flex items-center">
+            <h1 class="text-xl font-bold text-gray-900">EstimateFigure</h1>
+          </div>
+          <button id="close-sidebar" class="text-gray-400 hover:text-gray-600">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+        
+        <nav class="mt-6">
+          <div class="px-6 space-y-1">
+            <%= link_to "홈", root_path, class: "flex items-center px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg" %>
+            <%= link_to "견적 템플릿", estimate_templates_path, class: "flex items-center px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg" %>
+            <%= link_to new_project_path, class: "flex items-center px-4 py-3 mb-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg hover:from-blue-600 hover:to-purple-700 transform hover:scale-105 transition-all duration-200 shadow-lg hover:shadow-xl" do %>
+              <span class="text-lg mr-2">✨</span>
+              <span class="font-semibold">견적서 만들기</span>
+            <% end %>
+            <% if user_signed_in? %>
+              <%= link_to "내 프로젝트", projects_path, class: "flex items-center px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg" %>
+              <%= link_to "로그아웃", destroy_user_session_path, data: { turbo_method: :delete }, class: "flex items-center px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg" %>
+            <% else %>
+              <%= link_to "로그인", new_user_session_path, class: "flex items-center px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg" %>
+              <%= link_to "회원가입", new_user_registration_path, class: "flex items-center px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg" %>
+            <% end %>
+          </div>
+        </nav>
+      </div>
+
+      <%# 헤더 %>
+      <header class="bg-white shadow-sm sticky top-0 z-30">
+        <div class="container mx-auto px-4">
+          <div class="flex items-center justify-between h-16">
+            <%# 로고 및 브랜드 %>
+            <div class="flex items-center space-x-4">
+              <button id="mobile-menu-button" class="lg:hidden p-2 text-gray-600 hover:text-gray-900">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+              </button>
+              
+              <%= link_to root_path, class: "flex items-center space-x-2" do %>
+                <span class="text-2xl">🚀</span>
+                <span class="text-xl font-bold text-gray-900">EstimateFigure</span>
+              <% end %>
+            </div>
+
+            <%# 네비게이션 %>
+            <nav class="flex items-center space-x-2 lg:space-x-6">
+              <%# 홈 링크 - 큰 화면에서만 표시 %>
+              <%= link_to "홈", root_path, class: "hidden lg:block text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium" %>
+              
+              <%# 견적 템플릿 링크 - 큰 화면에서만 표시 %>
+              <%= link_to "견적 템플릿", estimate_templates_path, class: "hidden lg:block text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium" %>
+              
+              <%# 견적서 만들기 버튼 - 항상 표시 %>
+              <%= link_to new_project_path, class: "inline-flex items-center px-3 py-2 lg:px-4 lg:py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white text-xs lg:text-sm font-semibold rounded-lg hover:from-blue-600 hover:to-purple-700 transform hover:scale-105 transition-all duration-200 shadow-lg hover:shadow-xl" do %>
+                <span class="mr-1 lg:mr-2">✨</span>
+                <span>견적서 만들기</span>
+              <% end %>
+              
+              <%# 내 프로젝트 링크 - 큰 화면에서만 표시 %>
+              <% if user_signed_in? %>
+                <%= link_to "내 프로젝트", projects_path, class: "hidden lg:block text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium" %>
+              <% end %>
+            </nav>
+
+            <%# 사용자 메뉴 %>
+            <div class="flex items-center space-x-4">
+              <% if user_signed_in? %>
+                <div class="relative">
+                  <button id="user-menu-button" class="flex items-center space-x-2 text-gray-700 hover:text-gray-900">
+                    <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+                      <span class="text-white text-sm font-medium">
+                        <%= current_user.email.first.upcase %>
+                      </span>
+                    </div>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                  </button>
+                  
+                  <div id="user-menu" class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 hidden">
+                    <div class="px-4 py-2 text-sm text-gray-700 border-b">
+                      <%= current_user.email %>
+                    </div>
+                    <%= link_to "프로필 편집", edit_user_registration_path, class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" %>
+                    <%= link_to "로그아웃", destroy_user_session_path, data: { turbo_method: :delete }, class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" %>
+                  </div>
+                </div>
+              <% else %>
+                <%= link_to "로그인", new_user_session_path, class: "text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium" %>
+                <%= link_to "회원가입", new_user_registration_path, class: "bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700" %>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </header>
+    <% end %>
+
+    <%# 메인 콘텐츠 %>
+    <main class="<%= controller_name == 'chat' ? 'h-screen' : ((controller_name == 'sessions' && action_name == 'new') || (controller_name == 'registrations' && action_name == 'new') ? 'min-h-screen' : 'flex-1') %>">
+      <%= yield %>
+    </main>
+
+    <% unless controller_name == 'chat' || (controller_name == 'sessions' && action_name == 'new') || (controller_name == 'registrations' && action_name == 'new') %>
+      <%# 푸터 %>
+      <footer class="bg-gray-900 text-white mt-auto">
+        <div class="container mx-auto px-4 py-8">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <%# 브랜드 정보 %>
+            <div>
+              <div class="flex items-center space-x-2 mb-4">
+                <span class="text-2xl">🚀</span>
+                <span class="text-xl font-bold">EstimateFigure</span>
+              </div>
+              <p class="text-gray-400 text-sm">
+                AI 기반 프로젝트 견적 서비스로 정확하고 빠른 견적을 제공합니다.
+              </p>
+            </div>
+
+            <%# 빠른 링크 %>
+            <div>
+              <h3 class="font-semibold mb-4">빠른 링크</h3>
+              <ul class="space-y-2 text-sm">
+                <li><%= link_to "홈", root_path, class: "text-gray-400 hover:text-white" %></li>
+                <li><%= link_to "견적 요청", new_project_path, class: "text-gray-400 hover:text-white" %></li>
+                <li><%= link_to "내 프로젝트", projects_path, class: "text-gray-400 hover:text-white" %></li>
+              </ul>
+            </div>
+
+            <%# 지원 %>
+            <div>
+              <h3 class="font-semibold mb-4">지원</h3>
+              <ul class="space-y-2 text-sm">
+                <li><a href="#" class="text-gray-400 hover:text-white">도움말</a></li>
+                <li><a href="#" class="text-gray-400 hover:text-white">문의하기</a></li>
+                <li><a href="#" class="text-gray-400 hover:text-white">FAQ</a></li>
+              </ul>
+            </div>
+
+            <%# 연락처 %>
+            <div>
+              <h3 class="font-semibold mb-4">연락처</h3>
+              <ul class="space-y-2 text-sm text-gray-400">
+                <li>이메일: support@estimatefigure.com</li>
+                <li>전화: 02-1234-5678</li>
+                <li>주소: 서울시 강남구 테헤란로 123</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="border-t border-gray-800 mt-8 pt-8 text-center text-sm text-gray-400">
+            <p>&copy; 2024 EstimateFigure. 모든 권리 보유.</p>
+          </div>
+        </div>
+      </footer>
+    <% end %>
+
+    <%# Flash 메시지 모달 %>
+    <% if notice || alert %>
+      <div id="flash-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50" style="display: flex; align-items: center; justify-content: center;">
+        <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4 shadow-xl">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-900">알림</h3>
+            <button onclick="closeFlashModal()" class="text-gray-400 hover:text-gray-600 focus:outline-none">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+          
+          <div class="text-gray-700 mb-4">
+            <%= notice if notice %>
+            <%= alert if alert %>
+          </div>
+          
+          <div class="flex justify-end">
+            <button onclick="closeFlashModal()" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 focus:outline-none">
+              확인
+            </button>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <%# JavaScript %>
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        <% unless controller_name == 'chat' %>
+          <%# 모바일 사이드바 토글 %>
+          const mobileMenuButton = document.getElementById('mobile-menu-button');
+          const mobileSidebar = document.getElementById('mobile-sidebar');
+          const mobileSidebarOverlay = document.getElementById('mobile-sidebar-overlay');
+          const closeSidebar = document.getElementById('close-sidebar');
+
+          function openSidebar() {
+            mobileSidebar.classList.remove('-translate-x-full');
+            mobileSidebarOverlay.classList.remove('hidden');
+          }
+
+          function closeSidebarFn() {
+            mobileSidebar.classList.add('-translate-x-full');
+            mobileSidebarOverlay.classList.add('hidden');
+          }
+
+          if (mobileMenuButton) {
+            mobileMenuButton.addEventListener('click', openSidebar);
+          }
+
+          if (closeSidebar) {
+            closeSidebar.addEventListener('click', closeSidebarFn);
+          }
+
+          if (mobileSidebarOverlay) {
+            mobileSidebarOverlay.addEventListener('click', closeSidebarFn);
+          }
+
+          <%# 사용자 메뉴 토글 %>
+          const userMenuButton = document.getElementById('user-menu-button');
+          const userMenu = document.getElementById('user-menu');
+
+          if (userMenuButton && userMenu) {
+            userMenuButton.addEventListener('click', function(e) {
+              e.stopPropagation();
+              userMenu.classList.toggle('hidden');
+            });
+
+            document.addEventListener('click', function(e) {
+              if (!userMenuButton.contains(e.target) && !userMenu.contains(e.target)) {
+                userMenu.classList.add('hidden');
+              }
+            });
+          }
+        <% end %>
+
+        <%# Flash 메시지 모달 JavaScript %>
+        // 전역 함수로 정의 - 확실하게 작동
+        window.closeFlashModal = function() {
+          const flashModal = document.getElementById('flash-modal');
+          if (flashModal) {
+            flashModal.style.display = 'none';
+            flashModal.remove();
+          }
+        };
+
+        // 배경 클릭 시 모달 닫기
+        const flashModal = document.getElementById('flash-modal');
+        if (flashModal) {
+          flashModal.addEventListener('click', function(e) {
+            if (e.target === flashModal) {
+              closeFlashModal();
+            }
+          });
+        }
+
+        // ESC 키로 모달 닫기
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape' && document.getElementById('flash-modal')) {
+            closeFlashModal();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

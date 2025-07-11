@@ -1,0 +1,155 @@
+<!-- Hero Section -->
+<section class="bg-gradient-to-r from-blue-600 to-purple-600 text-white">
+  <div class="container mx-auto px-4 py-20">
+    <div class="text-center max-w-4xl mx-auto">
+      <h1 class="text-5xl font-bold mb-6">
+        🚀 AI 기반 프로젝트 견적 서비스
+      </h1>
+      <p class="text-xl mb-8 opacity-90">
+        채팅으로 요구사항을 전달하면 AI가 정확한 견적서를 자동으로 생성합니다
+      </p>
+      <div class="flex flex-col sm:flex-row justify-center gap-4">
+        <% if user_signed_in? %>
+          <%= link_to "💬 AI 채팅 상담", chat_path, class: "bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors mr-4" %>
+          <%= link_to "📋 견적 템플릿", estimate_templates_path, class: "border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-blue-600 transition-colors" %>
+        <% else %>
+          <%= link_to "무료로 시작하기", new_user_registration_path, class: "bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors" %>
+          <%= link_to "로그인", new_user_session_path, class: "border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-blue-600 transition-colors" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-20 bg-gray-50">
+  <div class="container mx-auto px-4">
+    <div class="text-center mb-16">
+      <h2 class="text-3xl font-bold mb-4">✨ 주요 기능</h2>
+      <p class="text-gray-600 max-w-2xl mx-auto">
+        AI 기술을 활용한 스마트한 견적 생성 시스템으로 정확하고 빠른 견적서를 제공합니다
+      </p>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="bg-white p-8 rounded-lg shadow-lg text-center">
+        <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+          <span class="text-2xl">💬</span>
+        </div>
+        <h3 class="text-xl font-semibold mb-3">AI 채팅 상담</h3>
+        <p class="text-gray-600">
+          자연어로 프로젝트 요구사항을 설명하면 AI가 정확히 분석하여 견적을 산출합니다
+        </p>
+      </div>
+      
+      <div class="bg-white p-8 rounded-lg shadow-lg text-center">
+        <div class="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+          <span class="text-2xl">📄</span>
+        </div>
+        <h3 class="text-xl font-semibold mb-3">자동 견적서 생성</h3>
+        <p class="text-gray-600">
+          체계적인 분석을 통해 상세한 견적서를 자동으로 생성하여 시간을 절약합니다
+        </p>
+      </div>
+      
+      <div class="bg-white p-8 rounded-lg shadow-lg text-center">
+        <div class="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+          <span class="text-2xl">📥</span>
+        </div>
+        <h3 class="text-xl font-semibold mb-3">PDF 다운로드</h3>
+        <p class="text-gray-600">
+          완성된 견적서를 PDF 형태로 다운로드하여 고객사에 바로 제출할 수 있습니다
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-20 bg-white">
+  <div class="container mx-auto px-4">
+    <div class="text-center mb-16">
+      <h2 class="text-3xl font-bold mb-4">🔧 사용 방법</h2>
+      <p class="text-gray-600 max-w-2xl mx-auto">
+        간단한 3단계로 전문적인 견적서를 받아보세요
+      </p>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="text-center">
+        <div class="bg-blue-600 text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold">1</div>
+        <h3 class="text-xl font-semibold mb-3">요구사항 입력</h3>
+        <p class="text-gray-600">
+          채팅창에서 프로젝트 요구사항을 자유롭게 설명해주세요
+        </p>
+      </div>
+      
+      <div class="text-center">
+        <div class="bg-blue-600 text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold">2</div>
+        <h3 class="text-xl font-semibold mb-3">AI 분석</h3>
+        <p class="text-gray-600">
+          AI가 요구사항을 분석하고 적절한 견적을 계산합니다
+        </p>
+      </div>
+      
+      <div class="text-center">
+        <div class="bg-blue-600 text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold">3</div>
+        <h3 class="text-xl font-semibold mb-3">견적서 완성</h3>
+        <p class="text-gray-600">
+          완성된 견적서를 확인하고 PDF로 다운로드하세요
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-20 bg-gray-900 text-white">
+  <div class="container mx-auto px-4">
+    <div class="text-center mb-16">
+      <h2 class="text-3xl font-bold mb-4">📊 성과 지표</h2>
+      <p class="text-gray-300 max-w-2xl mx-auto">
+        이미 많은 고객들이 저희 서비스를 통해 성과를 얻고 있습니다
+      </p>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="text-center">
+        <div class="text-4xl font-bold text-blue-400 mb-2">95%</div>
+        <div class="text-xl font-semibold mb-2">정확도</div>
+        <p class="text-gray-400">AI가 생성한 견적서의 정확도</p>
+      </div>
+      
+      <div class="text-center">
+        <div class="text-4xl font-bold text-green-400 mb-2">80%</div>
+        <div class="text-xl font-semibold mb-2">시간 절약</div>
+        <p class="text-gray-400">기존 견적 작성 시간 대비</p>
+      </div>
+      
+      <div class="text-center">
+        <div class="text-4xl font-bold text-purple-400 mb-2">500+</div>
+        <div class="text-xl font-semibold mb-2">프로젝트</div>
+        <p class="text-gray-400">성공적으로 완료된 견적서</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-20 bg-gradient-to-r from-blue-600 to-purple-600 text-white">
+  <div class="container mx-auto px-4 text-center">
+    <h2 class="text-3xl font-bold mb-4">🎯 지금 바로 시작하세요!</h2>
+    <p class="text-xl mb-8 opacity-90">
+      무료로 계정을 만들고 AI 견적 서비스를 경험해보세요
+    </p>
+    <div class="flex flex-col sm:flex-row justify-center gap-4">
+      <% if user_signed_in? %>
+        <%= link_to "💬 AI 채팅 상담", chat_path, class: "bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors" %>
+        <%= link_to "📋 견적 템플릿", estimate_templates_path, class: "border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-blue-600 transition-colors" %>
+      <% else %>
+        <%= link_to "무료 회원가입", new_user_registration_path, class: "bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors" %>
+        <%= link_to "로그인", new_user_session_path, class: "border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-blue-600 transition-colors" %>
+      <% end %>
+    </div>
+  </div>
+</section> 

@@ -1,0 +1,21 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  description: MyText
+  app_type: MyString
+  modules: 
+  features: 
+  estimated_hours: 1
+  estimated_cost: 1
+  icon: MyString
+
+two:
+  name: MyString
+  description: MyText
+  app_type: MyString
+  modules: 
+  features: 
+  estimated_hours: 1
+  estimated_cost: 1
+  icon: MyString

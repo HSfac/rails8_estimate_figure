@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  project: one
+  subtotal_cents: 1
+  total_cents: 1
+  currency: MyString
+
+two:
+  project: two
+  subtotal_cents: 1
+  total_cents: 1
+  currency: MyString

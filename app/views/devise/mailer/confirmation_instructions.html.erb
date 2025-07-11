@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>이메일 인증 - EstimatePro</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background-color: #f7fafc;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 40px 30px;
+      text-align: center;
+    }
+    .logo {
+      width: 60px;
+      height: 60px;
+      background-color: #2563eb;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .logo-text {
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .header h1 {
+      color: white;
+      margin: 0;
+      font-size: 28px;
+      font-weight: bold;
+    }
+    .header p {
+      color: rgba(255, 255, 255, 0.9);
+      margin: 8px 0 0 0;
+      font-size: 14px;
+    }
+    .content {
+      padding: 40px 30px;
+    }
+    .welcome {
+      font-size: 20px;
+      font-weight: 600;
+      color: #1a202c;
+      margin-bottom: 16px;
+    }
+    .message {
+      color: #4a5568;
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+    .confirm-button {
+      display: inline-block;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 16px 32px;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 16px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .confirm-button:hover {
+      transform: translateY(-2px);
+    }
+    .footer {
+      background-color: #f7fafc;
+      padding: 24px 30px;
+      text-align: center;
+      border-top: 1px solid #e2e8f0;
+    }
+    .footer p {
+      color: #718096;
+      font-size: 12px;
+      margin: 0;
+    }
+    .security-note {
+      background-color: #ebf8ff;
+      border-left: 4px solid #3182ce;
+      padding: 16px;
+      margin: 24px 0;
+      border-radius: 0 6px 6px 0;
+    }
+    .security-note p {
+      margin: 0;
+      color: #2d3748;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo">
+        <span class="logo-text">EP</span>
+      </div>
+      <h1>EstimatePro</h1>
+      <p>AI 기반 자동 견적 생성 시스템</p>
+    </div>
+    
+    <div class="content">
+      <div class="welcome">안녕하세요, <%= @email %>님! 👋</div>
+      
+      <div class="message">
+        <p>EstimatePro에 가입해주셔서 감사합니다!</p>
+        <p>아래 버튼을 클릭하여 이메일 주소를 인증하고 계정을 활성화해주세요.</p>
+      </div>
+      
+      <div style="text-align: center; margin: 32px 0;">
+        <%= link_to '이메일 인증하기', confirmation_url(@resource, confirmation_token: @token), 
+            class: 'confirm-button', 
+            style: 'display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 16px 32px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px;' %>
+      </div>
+      
+      <div class="security-note">
+        <p><strong>🔒 보안 안내:</strong> 이 링크는 3일 후에 만료됩니다. 본인이 가입하지 않았다면 이 이메일을 무시해주세요.</p>
+      </div>
+      
+      <div class="message">
+        <p style="font-size: 14px; color: #718096;">
+          버튼이 작동하지 않는다면 아래 링크를 복사하여 브라우저에 붙여넣으세요:<br>
+          <span style="word-break: break-all; color: #3182ce;">
+            <%= confirmation_url(@resource, confirmation_token: @token) %>
+          </span>
+        </p>
+      </div>
+    </div>
+    
+    <div class="footer">
+      <p>EstimatePro | AI 기반 자동 견적 생성 시스템</p>
+      <p>이 이메일은 자동으로 발송된 메일입니다. 답장하지 마세요.</p>
+    </div>
+  </div>
+</body>
+</html>

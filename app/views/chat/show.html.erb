@@ -1,0 +1,583 @@
+<% if user_signed_in? %>
+  <%= turbo_stream_from "project_#{@project.id}" %>
+<% end %>
+
+<!-- 모바일 오버레이 -->
+<div id="mobile-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden"></div>
+
+<div class="h-screen bg-gray-50 flex">
+  <!-- 사이드바 -->
+  <aside id="sidebar" class="w-72 bg-white shadow-lg border-r border-gray-200 flex flex-col z-50 transition-all duration-300 ease-in-out lg:relative fixed transform -translate-x-full lg:translate-x-0">
+    <!-- 사이드바 헤더 -->
+    <header class="px-4 py-3 border-b border-gray-200">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="h-8 w-8 bg-blue-600 rounded-lg flex items-center justify-center">
+            <span class="text-sm font-bold text-white">EP</span>
+          </div>
+          <div>
+            <h1 class="text-lg font-semibold text-gray-900">EstimatePro</h1>
+            <p class="text-xs text-gray-500">
+              <% if user_signed_in? %>
+                대화 히스토리
+              <% else %>
+                AI 견적 상담
+              <% end %>
+            </p>
+          </div>
+        </div>
+        <!-- 사이드바 닫기 버튼 -->
+        <button id="close-sidebar" class="text-gray-500 hover:text-gray-700 p-2 transition-colors" title="사이드바 닫기">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <% if user_signed_in? %>
+      <!-- 새 대화 버튼 -->
+      <div class="px-4 py-3 border-b border-gray-200">
+        <%= link_to new_chat_path, 
+                    class: "w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition-colors flex items-center justify-center space-x-2 touch-manipulation" do %>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+          </svg>
+          <span>새 대화</span>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if user_signed_in? %>
+      <!-- 대화 목록 -->
+      <div class="flex-1 overflow-y-auto">
+        <div class="px-2 py-2">
+          <% current_user.projects.recent.limit(20).each do |project| %>
+            <div class="<%= 'bg-blue-50 border-l-4 border-blue-500' if project.id == @project.id %> 
+                        rounded-lg p-3 mb-2 hover:bg-gray-50 transition-colors cursor-pointer touch-manipulation"
+                 onclick="location.href='<%= chat_path(project_id: project.id) %>'">
+              <div class="flex items-start justify-between">
+                <div class="flex-1 min-w-0">
+                  <h3 class="text-sm font-medium text-gray-900 truncate">
+                    <%= project.title %>
+                  </h3>
+                  <p class="text-xs text-gray-500 mt-1">
+                    <%= project.messages.count %>개 메시지
+                  </p>
+                  <p class="text-xs text-gray-400 mt-1">
+                    <%= project.created_at.strftime("%m/%d %H:%M") %>
+                  </p>
+                </div>
+                <div class="flex-shrink-0 ml-2">
+                  <% if project.estimates.any? %>
+                    <div class="w-2 h-2 bg-green-500 rounded-full" title="견적 생성 완료"></div>
+                  <% else %>
+                    <div class="w-2 h-2 bg-gray-300 rounded-full" title="진행 중"></div>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% else %>
+      <!-- 로그인 안한 사용자용 사이드바 -->
+      <div class="flex-1 px-4 py-6">
+        <div class="bg-blue-50 rounded-lg p-4 mb-4">
+          <h3 class="font-semibold text-blue-900 mb-2">🚀 EstimatePro 서비스</h3>
+          <p class="text-sm text-blue-700 mb-4">
+            AI와 함께 앱 개발 견적을 받아보세요! 정확하고 빠른 견적 서비스를 제공합니다.
+          </p>
+          <div class="space-y-2">
+            <%= link_to "로그인", new_user_session_path, 
+                        class: "w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors flex items-center justify-center touch-manipulation" %>
+            <%= link_to "회원가입", new_user_registration_path, 
+                        class: "w-full bg-white border border-blue-600 text-blue-600 hover:bg-blue-50 font-medium py-2 px-4 rounded-lg transition-colors flex items-center justify-center touch-manipulation" %>
+          </div>
+        </div>
+        
+        <div class="bg-gray-50 rounded-lg p-4">
+          <h4 class="font-semibold text-gray-900 mb-2">✨ 주요 기능</h4>
+          <ul class="text-sm text-gray-700 space-y-1">
+            <li>• AI 기반 견적 생성</li>
+            <li>• 실시간 채팅 상담</li>
+            <li>• 상세한 견적서 PDF</li>
+            <li>• 개발 일정 계획</li>
+          </ul>
+        </div>
+      </div>
+    <% end %>
+
+    <% if user_signed_in? %>
+      <!-- 사이드바 푸터 -->
+      <div class="border-t border-gray-200 p-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+          <div class="w-8 h-8 bg-gray-400 rounded-full flex items-center justify-center">
+            <span class="text-white text-xs font-semibold">
+              <%= current_user.email.first.upcase %>
+            </span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm text-gray-900 truncate">
+              <%= current_user.email %>
+            </p>
+          </div>
+        </div>
+        <%= button_to destroy_user_session_path, method: :delete, 
+                      class: "text-red-600 hover:text-red-700 text-sm font-medium transition-colors bg-transparent border-none cursor-pointer p-2 flex items-center touch-manipulation",
+                      data: { turbo: true } do %>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+        <% end %>
+      </div>
+    </div>
+    <% end %>
+  </aside>
+
+  <!-- 메인 채팅 영역 -->
+  <main id="main-content" class="flex-1 flex flex-col min-w-0 transition-all duration-300">
+    <!-- 메인 헤더 -->
+    <header class="bg-white shadow-sm border-b border-gray-200 px-4 lg:px-6 py-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <!-- 모바일 햄버거 메뉴 -->
+          <button id="mobile-menu" class="lg:hidden text-gray-500 hover:text-gray-700 p-2 touch-manipulation">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+          
+          <!-- PC용 사이드바 토글 -->
+          <button id="sidebar-toggle" class="hidden lg:block text-gray-500 hover:text-gray-700 p-2 transition-colors" title="사이드바 토글">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+          </button>
+          
+          <div>
+            <h1 class="text-lg lg:text-xl font-semibold text-gray-900 truncate">
+              <% if user_signed_in? %>
+                <%= @project.title %>
+              <% else %>
+                AI 견적 상담
+              <% end %>
+            </h1>
+            <p class="text-sm text-gray-500 hidden sm:block">AI 견적 상담사와 대화하세요</p>
+          </div>
+        </div>
+        
+        <div class="flex items-center space-x-2 lg:space-x-4">
+          <% if user_signed_in? && @project.estimates.any? %>
+            <%= link_to "견적서 PDF", project_path(@project, format: :pdf), target: "_blank",
+                        class: "bg-green-600 hover:bg-green-700 text-white px-3 lg:px-4 py-2 rounded-lg text-sm font-medium transition-colors touch-manipulation" %>
+          <% end %>
+          
+          <!-- 모바일용 도움말 토글 -->
+          <button id="toggle-panel-mobile" class="lg:hidden bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-2 rounded-lg text-sm font-medium transition-colors touch-manipulation">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </button>
+          
+          <!-- PC용 도움말 토글 -->
+          <button id="toggle-panel" class="hidden lg:block bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-2 rounded-lg text-sm font-medium transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 채팅 영역 -->
+    <div class="flex-1 flex flex-col">
+      <!-- 메시지 영역 -->
+      <div class="flex-1 overflow-y-auto px-4 lg:px-6 py-4 lg:py-6" id="messages-container">
+        <div class="max-w-4xl mx-auto">
+          <div id="messages" class="space-y-3 lg:space-y-4">
+            <!-- 환영 메시지 -->
+            <% if @messages.empty? %>
+              <div class="bg-gradient-to-r from-gray-50 to-gray-100 rounded-3xl p-6 lg:p-8 border border-gray-200 shadow-lg">
+                <div class="flex items-start space-x-4">
+                  <div class="flex-shrink-0 w-12 h-12 lg:w-14 lg:h-14 bg-gradient-to-br from-gray-600 to-gray-700 rounded-full flex items-center justify-center shadow-lg">
+                    <svg class="w-6 h-6 lg:w-7 lg:h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                    </svg>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-gray-900 font-bold mb-3 text-lg lg:text-xl">안녕하세요! 👋</div>
+                    <div class="text-gray-700 leading-relaxed text-base lg:text-lg mb-4">
+                      저는 <span class="font-semibold text-gray-800">EstimatePro AI 어시스턴트</span>입니다. 
+                      앱 개발 견적에 대해 궁금한 점이 있으시면 언제든지 물어보세요!
+                    </div>
+                    
+                    <div class="bg-white rounded-2xl p-4 lg:p-5 border border-gray-200 shadow-sm">
+                      <div class="text-sm lg:text-base font-semibold text-gray-700 mb-3 flex items-center">
+                        <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                        이런 것들을 물어보실 수 있어요:
+                      </div>
+                      <div class="text-sm lg:text-base text-gray-600 space-y-2">
+                        <div class="flex items-start">
+                          <span class="text-blue-500 font-bold mr-2">•</span>
+                          <span>"쇼핑몰 앱을 만들고 싶어요"</span>
+                        </div>
+                        <div class="flex items-start">
+                          <span class="text-blue-500 font-bold mr-2">•</span>
+                          <span>"SNS 기능이 있는 앱 견적 알고 싶어요"</span>
+                        </div>
+                        <div class="flex items-start">
+                          <span class="text-blue-500 font-bold mr-2">•</span>
+                          <span>"사용자 로그인과 결제 기능이 필요해요"</span>
+                        </div>
+                      </div>
+                    </div>
+                      
+                      <% unless user_signed_in? %>
+                        <div class="mt-4 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+                          <div class="text-sm font-medium text-yellow-800 mb-2">🔐 로그인이 필요해요!</div>
+                          <div class="text-sm text-yellow-700 mb-3">
+                            메시지를 보내고 견적을 받으려면 로그인해주세요.
+                          </div>
+                          <div class="flex space-x-2">
+                            <%= link_to "로그인", new_user_session_path, 
+                                        class: "bg-yellow-600 hover:bg-yellow-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors" %>
+                            <%= link_to "회원가입", new_user_registration_path, 
+                                        class: "bg-white border border-yellow-600 text-yellow-600 hover:bg-yellow-50 px-3 py-2 rounded-lg text-sm font-medium transition-colors" %>
+                          </div>
+                        </div>
+                      <% end %>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+
+            <!-- 실제 대화 메시지들 -->
+            <% @messages.each do |message| %>
+              <%= render "message", message: message %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <!-- 입력 폼 -->
+      <div class="bg-white border-t border-gray-200 px-4 lg:px-6 py-3 lg:py-4">
+        <div class="max-w-4xl mx-auto">
+          <div id="message_form">
+            <%= render "message_form", message: @message %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 오른쪽 패널 (PC에서는 접을 수 있고, 모바일에서는 모달) -->
+  <aside id="help-panel" class="fixed lg:relative top-0 right-0 w-full sm:w-96 lg:w-80 h-full lg:h-auto bg-white border-l border-gray-200 flex flex-col transition-all duration-300 transform translate-x-full lg:translate-x-0 z-30 lg:z-auto shadow-xl lg:shadow-none lg:flex-shrink-0">
+    <!-- 패널 헤더 -->
+    <div class="p-4 border-b border-gray-200 bg-white">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg lg:text-lg font-semibold text-gray-900">도움말</h3>
+        <button id="close-panel" class="text-gray-400 hover:text-gray-600 p-2 touch-manipulation">
+          <svg class="w-6 h-6 lg:w-5 lg:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 패널 내용 -->
+    <div class="flex-1 overflow-y-auto p-4 space-y-4">
+      <!-- 빠른 팁 -->
+      <div class="bg-blue-50 p-4 rounded-xl">
+        <h4 class="font-semibold text-blue-900 mb-2 text-sm lg:text-base">💡 빠른 팁</h4>
+        <ul class="text-sm text-blue-800 space-y-1">
+          <li>• 구체적인 기능을 말해주세요</li>
+          <li>• 플랫폼을 명시해주세요 (iOS/Android)</li>
+          <li>• 예산 범위나 기간을 알려주세요</li>
+        </ul>
+      </div>
+
+      <!-- 자주 묻는 질문 -->
+      <div class="bg-green-50 p-4 rounded-xl">
+        <h4 class="font-semibold text-green-900 mb-2 text-sm lg:text-base">🤔 자주 묻는 질문</h4>
+        <div class="space-y-2">
+          <button class="w-full text-left text-sm text-green-800 hover:text-green-900 p-3 lg:p-2 rounded-lg hover:bg-green-100 transition-colors touch-manipulation" 
+                  onclick="insertSample('쇼핑몰 앱을 만들고 싶어요. 상품 등록, 결제, 주문 관리 기능이 필요합니다.')">
+            🛒 쇼핑몰 앱 견적
+          </button>
+          <button class="w-full text-left text-sm text-green-800 hover:text-green-900 p-3 lg:p-2 rounded-lg hover:bg-green-100 transition-colors touch-manipulation" 
+                  onclick="insertSample('SNS 앱 개발 견적을 알고 싶어요. 사진 업로드, 좋아요, 댓글 기능이 필요합니다.')">
+            📱 SNS 앱 견적
+          </button>
+          <button class="w-full text-left text-sm text-green-800 hover:text-green-900 p-3 lg:p-2 rounded-lg hover:bg-green-100 transition-colors touch-manipulation" 
+                  onclick="insertSample('예약 시스템 앱을 만들고 싶어요. 달력 기능과 알림 기능이 필요합니다.')">
+            📅 예약 시스템 견적
+          </button>
+        </div>
+      </div>
+
+      <!-- 견적 범위 -->
+      <div class="bg-yellow-50 p-4 rounded-xl">
+        <h4 class="font-semibold text-yellow-900 mb-2 text-sm lg:text-base">💰 일반적인 견적 범위</h4>
+        <div class="text-sm text-yellow-800 space-y-1">
+          <div>• 간단한 앱: 500만원 - 1,500만원</div>
+          <div>• 중간 복잡도: 1,500만원 - 3,000만원</div>
+          <div>• 복잡한 앱: 3,000만원 이상</div>
+        </div>
+      </div>
+
+      <!-- 개발 기간 -->
+      <div class="bg-purple-50 p-4 rounded-xl">
+        <h4 class="font-semibold text-purple-900 mb-2 text-sm lg:text-base">⏰ 개발 기간</h4>
+        <div class="text-sm text-purple-800 space-y-1">
+          <div>• 간단한 앱: 2-4개월</div>
+          <div>• 중간 복잡도: 4-8개월</div>
+          <div>• 복잡한 앱: 8-12개월</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // DOM 요소들
+  const messagesContainer = document.getElementById('messages-container');
+  const helpPanel = document.getElementById('help-panel');
+  const toggleBtn = document.getElementById('toggle-panel');
+  const togglePanelMobileBtn = document.getElementById('toggle-panel-mobile');
+  const closeBtn = document.getElementById('close-panel');
+  
+  // 사이드바 관련 요소들
+  const mobileMenuBtn = document.getElementById('mobile-menu');
+  const sidebarToggleBtn = document.getElementById('sidebar-toggle');
+  const closeSidebarBtn = document.getElementById('close-sidebar');
+  const sidebar = document.getElementById('sidebar');
+  const mobileOverlay = document.getElementById('mobile-overlay');
+  
+  // 상태 변수들
+  let sidebarVisible = true;
+  
+  console.log('DOM 요소들 확인:', {
+    mobileMenuBtn: !!mobileMenuBtn,
+    sidebarToggleBtn: !!sidebarToggleBtn,
+    closeSidebarBtn: !!closeSidebarBtn,
+    sidebar: !!sidebar,
+    mobileOverlay: !!mobileOverlay
+  });
+  
+  // 메시지 영역을 맨 아래로 스크롤
+  function scrollToBottom() {
+    if (messagesContainer) {
+      // 즉시 스크롤 + 약간의 지연 후 다시 스크롤 (레이아웃 완료 후)
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      setTimeout(() => {
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }, 50);
+    }
+  }
+  
+  // 사용자가 맨 아래 근처에 있는지 확인
+  function isNearBottom() {
+    if (!messagesContainer) return true;
+    const threshold = 150; // 150px 여유로 늘림
+    return messagesContainer.scrollTop + messagesContainer.clientHeight >= messagesContainer.scrollHeight - threshold;
+  }
+  
+  // 스마트 스크롤 - 맨 아래에 있을 때만 스크롤
+  function smartScroll() {
+    // 새 메시지가 추가되면 항상 스크롤 (더 적극적인 스크롤)
+    scrollToBottom();
+  }
+  
+  // 페이지 로드 시 스크롤
+  setTimeout(scrollToBottom, 100);
+  
+  // Turbo Stream 업데이트 후 스크롤
+  document.addEventListener('turbo:render', () => {
+    setTimeout(scrollToBottom, 100);
+  });
+  
+  // 새 메시지 추가 시 스크롤
+  const messagesDiv = document.getElementById('messages');
+  if (messagesDiv) {
+    const observer = new MutationObserver(() => {
+      // 메시지가 추가되면 즉시 스크롤
+      setTimeout(scrollToBottom, 100);
+    });
+    observer.observe(messagesDiv, { childList: true, subtree: true });
+  }
+
+  // 사이드바 토글 함수 (단순화)
+  function toggleSidebar() {
+    console.log('toggleSidebar 호출됨, 현재 상태:', sidebarVisible);
+    
+    if (window.innerWidth >= 1024) {
+      // PC 버전
+      if (sidebarVisible) {
+        sidebar.style.marginLeft = '-288px'; // w-72 = 288px
+        sidebarVisible = false;
+      } else {
+        sidebar.style.marginLeft = '0px';
+        sidebarVisible = true;
+      }
+      updateSidebarIcon();
+    } else {
+      // 모바일 버전
+      if (sidebar.classList.contains('-translate-x-full')) {
+        sidebar.classList.remove('-translate-x-full');
+        mobileOverlay.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        mobileOverlay.classList.add('hidden');
+      }
+    }
+  }
+  
+  // 사이드바 닫기 함수
+  function closeSidebar() {
+    console.log('closeSidebar 호출됨');
+    
+    if (window.innerWidth >= 1024) {
+      // PC 버전
+      sidebar.style.marginLeft = '-288px';
+      sidebarVisible = false;
+      updateSidebarIcon();
+    } else {
+      // 모바일 버전
+      sidebar.classList.add('-translate-x-full');
+      mobileOverlay.classList.add('hidden');
+    }
+  }
+  
+  // 사이드바 아이콘 업데이트
+  function updateSidebarIcon() {
+    if (sidebarToggleBtn) {
+      const svg = sidebarToggleBtn.querySelector('svg path');
+      if (sidebarVisible) {
+        // 열려있음 - 왼쪽 화살표
+        svg.setAttribute('d', 'M15 19l-7-7 7-7');
+        sidebarToggleBtn.title = '사이드바 닫기';
+      } else {
+        // 닫혀있음 - 오른쪽 화살표
+        svg.setAttribute('d', 'M9 5l7 7-7 7');
+        sidebarToggleBtn.title = '사이드바 열기';
+      }
+    }
+  }
+  
+  // 이벤트 리스너 등록
+  if (mobileMenuBtn) {
+    mobileMenuBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      console.log('모바일 메뉴 버튼 클릭됨');
+      toggleSidebar();
+    });
+  }
+  
+  if (sidebarToggleBtn) {
+    sidebarToggleBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      console.log('PC 사이드바 토글 버튼 클릭됨');
+      toggleSidebar();
+    });
+  }
+  
+  if (closeSidebarBtn) {
+    closeSidebarBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      console.log('사이드바 닫기 버튼 클릭됨');
+      closeSidebar();
+    });
+  }
+  
+  if (mobileOverlay) {
+    mobileOverlay.addEventListener('click', function(e) {
+      e.preventDefault();
+      console.log('모바일 오버레이 클릭됨');
+      closeSidebar();
+    });
+  }
+  
+  // 도움말 패널 토글 기능
+  function togglePanel() {
+    console.log('도움말 패널 토글');
+    
+    if (window.innerWidth >= 1024) {
+      // PC 버전 - translate-x-full로 숨김/보임 처리
+      helpPanel.classList.toggle('lg:translate-x-full');
+    } else {
+      // 모바일 버전
+      helpPanel.classList.toggle('translate-x-full');
+    }
+  }
+  
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', togglePanel);
+  }
+  
+  if (togglePanelMobileBtn) {
+    togglePanelMobileBtn.addEventListener('click', togglePanel);
+  }
+  
+  if (closeBtn) {
+    closeBtn.addEventListener('click', togglePanel);
+  }
+  
+  // 화면 크기 변경 시 리셋
+  window.addEventListener('resize', function() {
+    console.log('화면 크기 변경됨');
+    
+    if (window.innerWidth >= 1024) {
+      // PC 모드
+      sidebar.style.marginLeft = '0px';
+      sidebarVisible = true;
+      sidebar.classList.remove('-translate-x-full');
+      mobileOverlay.classList.add('hidden');
+      helpPanel.classList.remove('translate-x-full');
+      helpPanel.classList.remove('lg:translate-x-full');
+      updateSidebarIcon();
+    } else {
+      // 모바일 모드
+      sidebar.style.marginLeft = '';
+      sidebar.classList.add('-translate-x-full');
+      helpPanel.classList.add('translate-x-full');
+      helpPanel.classList.remove('lg:translate-x-full');
+    }
+  });
+  
+  // 샘플 텍스트 삽입 함수
+  window.insertSample = function(text) {
+    console.log('샘플 텍스트 삽입:', text);
+    
+    const textarea = document.querySelector('textarea[name="message[content]"]');
+    if (textarea) {
+      textarea.value = text;
+      textarea.focus();
+      
+      // 자동 리사이즈 트리거
+      textarea.style.height = 'auto';
+      textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+      
+      // 전송 버튼 활성화
+      const submitButton = document.querySelector('input[type="submit"]');
+      if (submitButton) {
+        submitButton.disabled = false;
+      }
+      
+      // 모바일에서 도움말 패널 닫기
+      if (window.innerWidth < 1024) {
+        helpPanel.classList.add('translate-x-full');
+      }
+    }
+  };
+  
+  // 초기 설정
+  updateSidebarIcon();
+  console.log('스크립트 초기화 완료');
+});
+</script>

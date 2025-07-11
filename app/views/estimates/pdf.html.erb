@@ -1,0 +1,95 @@
+<div class="header">
+  <h1>프로젝트 견적서</h1>
+  <p>EstimatePro - 자동 견적 생성 시스템</p>
+</div>
+
+<div class="date">
+  생성일: <%= Date.current.strftime("%Y년 %m월 %d일") %>
+</div>
+
+<div class="section">
+  <h2>프로젝트 정보</h2>
+  <div class="project-info">
+    <h3><%= @project.title %></h3>
+    <p><strong>상태:</strong> <%= @project.status.humanize %></p>
+    <p><strong>프로젝트 생성일:</strong> <%= @project.created_at.strftime("%Y년 %m월 %d일") %></p>
+    <p><strong>고객:</strong> <%= @project.user.email %></p>
+  </div>
+</div>
+
+<div class="section">
+  <h2>요구사항 분석</h2>
+  <div class="requirements">
+    <% @project.requirements.order(:created_at).each_with_index do |requirement, index| %>
+      <div class="requirement-item">
+        <h4>요구사항 <%= index + 1 %></h4>
+        <p><%= simple_format(requirement.description) %></p>
+        
+        <% if requirement.gpt_modules.present? && requirement.gpt_modules.is_a?(Hash) %>
+          <div class="modules">
+            <h5>분석된 모듈:</h5>
+            <ul>
+              <% requirement.gpt_modules["modules"].each do |module_name| %>
+                <li><%= module_name.humanize %></li>
+              <% end %>
+            </ul>
+            <p><strong>복잡도:</strong> <%= requirement.gpt_modules["complexity"]&.humanize || "보통" %></p>
+            <% if requirement.gpt_modules["summary"].present? %>
+              <p><strong>요약:</strong> <%= requirement.gpt_modules["summary"] %></p>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<% if @estimate.present? %>
+  <div class="section">
+    <h2>견적 상세</h2>
+    <div class="estimate-summary">
+      <h3>총 견적</h3>
+      
+      <div class="estimate-line">
+        <span>기본 개발 비용:</span>
+        <span><%= @estimate.formatted_subtotal %></span>
+      </div>
+      
+      <div class="estimate-line">
+        <span>리스크 버퍼 (10%):</span>
+        <span>$<%= sprintf('%.2f', (@estimate.total_cents - @estimate.subtotal_cents) / 100.0) %></span>
+      </div>
+      
+      <div class="estimate-line total">
+        <span>최종 견적 금액:</span>
+        <span><%= @estimate.formatted_total %></span>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<div class="section">
+  <h2>견적 조건</h2>
+  <div class="project-info">
+    <p><strong>통화:</strong> USD (미국 달러)</p>
+    <p><strong>시간당 비용:</strong> $80</p>
+    <p><strong>포함 사항:</strong> 설계, 개발, 기본 테스트</p>
+    <p><strong>제외 사항:</strong> 서드파티 라이센스, 호스팅 비용, 운영 및 유지보수</p>
+    <p><strong>유효 기간:</strong> 견적 생성일로부터 30일</p>
+  </div>
+</div>
+
+<div class="section">
+  <h2>개발 프로세스</h2>
+  <div class="project-info">
+    <p>1. <strong>요구사항 분석 및 설계</strong> - 전체 작업의 20%</p>
+    <p>2. <strong>백엔드 개발</strong> - 전체 작업의 40%</p>
+    <p>3. <strong>프론트엔드 개발</strong> - 전체 작업의 30%</p>
+    <p>4. <strong>테스트 및 배포</strong> - 전체 작업의 10%</p>
+  </div>
+</div>
+
+<div class="footer">
+  <p>본 견적서는 EstimatePro 시스템에 의해 자동 생성되었습니다.</p>
+  <p>문의사항이 있으시면 언제든지 연락주세요.</p>
+</div>

@@ -1,0 +1,2 @@
+class AppTemplate < ApplicationRecord
+end

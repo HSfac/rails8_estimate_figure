@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>견적서 - EstimatePro</title>
+  <style>
+    body { 
+      font-family: 'Noto Sans KR', sans-serif; 
+      margin: 0; 
+      padding: 20px; 
+      color: #333; 
+      line-height: 1.6;
+    }
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      margin: -20px -20px 30px -20px;
+      text-align: center;
+    }
+    .header h1 { margin: 0; font-size: 2.5em; font-weight: 700; }
+    .header p { margin: 10px 0 0 0; font-size: 1.2em; opacity: 0.9; }
+    
+    .project-info {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 30px;
+      border-left: 4px solid #667eea;
+    }
+    .project-info h2 { margin-top: 0; color: #667eea; }
+    
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    .card {
+      background: white;
+      border: 1px solid #e1e5e9;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .card h3 { margin: 0 0 10px 0; color: #667eea; }
+    .card .value { font-size: 1.5em; font-weight: bold; color: #2c3e50; }
+    
+    .section {
+      margin-bottom: 40px;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .section-header {
+      background: #667eea;
+      color: white;
+      padding: 15px 20px;
+      margin: 0;
+      font-size: 1.3em;
+      font-weight: 600;
+    }
+    .section-content { padding: 20px; }
+    
+    .line-items table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    .line-items th, .line-items td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #e1e5e9;
+    }
+    .line-items th {
+      background: #f8f9fa;
+      font-weight: 600;
+      color: #667eea;
+    }
+    .line-items .amount { text-align: right; font-weight: 600; }
+    
+    .cost-breakdown {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+      margin-top: 20px;
+    }
+    .cost-breakdown table { width: 100%; }
+    .cost-breakdown td { padding: 8px 0; }
+    .cost-breakdown .total { 
+      font-size: 1.2em; 
+      font-weight: bold; 
+      color: #667eea; 
+      border-top: 2px solid #667eea; 
+      padding-top: 15px; 
+    }
+    
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .phase {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+      border-left: 4px solid #667eea;
+    }
+    .phase h4 { margin: 0 0 10px 0; color: #667eea; }
+    
+    .risks, .assumptions {
+      background: #fff3cd;
+      border: 1px solid #ffeaa7;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .risks h4, .assumptions h4 {
+      margin-top: 0;
+      color: #856404;
+    }
+    .risks ul, .assumptions ul {
+      margin: 10px 0;
+      padding-left: 20px;
+    }
+    
+    .tech-stack {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .tech-category {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+    }
+    .tech-category h4 { margin: 0 0 10px 0; color: #667eea; }
+    .tech-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .tech-item {
+      background: #667eea;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 0.9em;
+    }
+    
+    .footer {
+      background: #2c3e50;
+      color: white;
+      padding: 20px;
+      margin: 40px -20px -20px -20px;
+      text-align: center;
+    }
+    .footer p { margin: 5px 0; }
+    
+    @media print {
+      body { margin: 0; padding: 0; }
+      .header { margin: 0; }
+      .footer { margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>📊 EstimatePro</h1>
+    <p>AI 기반 앱 개발 견적서</p>
+  </div>
+
+  <div class="project-info">
+    <h2><%= @project.title %></h2>
+    <p><strong>생성일:</strong> <%= Date.current.strftime('%Y년 %m월 %d일') %></p>
+    <p><strong>프로젝트 ID:</strong> #<%= @project.id %></p>
+    <p><strong>복잡도:</strong> <%= @detailed_estimate[:project_analysis][:complexity_score].upcase %></p>
+  </div>
+
+  <div class="summary-cards">
+    <div class="card">
+      <h3>💰 총 견적 금액</h3>
+      <div class="value">$<%= number_with_delimiter(@detailed_estimate[:cost_breakdown][:total].to_i) %></div>
+    </div>
+    <div class="card">
+      <h3>⏱️ 예상 기간</h3>
+      <div class="value"><%= @detailed_estimate[:timeline][:total] %>주</div>
+    </div>
+    <div class="card">
+      <h3>👥 팀 구성</h3>
+      <div class="value"><%= @detailed_estimate[:team][:developers].max + @detailed_estimate[:team][:designer] %>명</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3 class="section-header">📋 상세 견적 내역</h3>
+    <div class="section-content">
+      <div class="line-items">
+        <table>
+          <thead>
+            <tr>
+              <th>항목</th>
+              <th>설명</th>
+              <th>시간</th>
+              <th>시급</th>
+              <th class="amount">금액</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @detailed_estimate[:line_items].each do |item| %>
+            <tr>
+              <td><%= item[:module].humanize %></td>
+              <td><%= item[:description] %></td>
+              <td><%= item[:hours] %>시간</td>
+              <td>$<%= item[:rate_per_hour] %></td>
+              <td class="amount">$<%= number_with_delimiter(item[:total_cost].to_i) %></td>
+            </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cost-breakdown">
+        <table>
+          <tr>
+            <td>개발 비용</td>
+            <td class="amount">$<%= number_with_delimiter(@detailed_estimate[:line_items].sum { |item| item[:total_cost] }.to_i) %></td>
+          </tr>
+          <% @detailed_estimate[:additional_costs].each do |cost| %>
+          <tr>
+            <td><%= cost[:description] %></td>
+            <td class="amount">$<%= number_with_delimiter(cost[:cost].to_i) %></td>
+          </tr>
+          <% end %>
+          <tr>
+            <td>부가세 (10%)</td>
+            <td class="amount">$<%= number_with_delimiter(@detailed_estimate[:cost_breakdown][:tax].to_i) %></td>
+          </tr>
+          <tr class="total">
+            <td><strong>총 금액</strong></td>
+            <td class="amount"><strong>$<%= number_with_delimiter(@detailed_estimate[:cost_breakdown][:total].to_i) %></strong></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3 class="section-header">🗓️ 개발 일정</h3>
+    <div class="section-content">
+      <div class="timeline">
+        <% @detailed_estimate[:project_analysis][:phase_breakdown].each do |phase_key, phase| %>
+        <div class="phase">
+          <h4><%= phase[:name] %></h4>
+          <p><strong>기간:</strong> <%= phase[:duration_weeks].max %>주</p>
+          <p><strong>주요 작업:</strong> <%= phase[:tasks].join(', ') %></p>
+        </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3 class="section-header">🛠️ 기술 스택</h3>
+    <div class="section-content">
+      <div class="tech-stack">
+        <% @detailed_estimate[:technology_stack].each do |category, technologies| %>
+        <div class="tech-category">
+          <h4><%= category.to_s.humanize %></h4>
+          <div class="tech-list">
+            <% technologies.each do |tech| %>
+            <span class="tech-item"><%= tech %></span>
+            <% end %>
+          </div>
+        </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="risks">
+    <h4>⚠️ 주요 위험 요소</h4>
+    <ul>
+      <% @detailed_estimate[:risks].each do |risk| %>
+      <li><%= risk %></li>
+      <% end %>
+    </ul>
+  </div>
+
+  <div class="assumptions">
+    <h4>📝 견적 가정사항</h4>
+    <ul>
+      <% @detailed_estimate[:assumptions].each do |assumption| %>
+      <li><%= assumption %></li>
+      <% end %>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h3 class="section-header">💳 결제 일정</h3>
+    <div class="section-content">
+      <table class="line-items">
+        <thead>
+          <tr>
+            <th>단계</th>
+            <th>비율</th>
+            <th class="amount">금액</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @detailed_estimate[:payment_schedule].each do |payment| %>
+          <tr>
+            <td><%= payment[:phase] %></td>
+            <td><%= payment[:percentage] %>%</td>
+            <td class="amount">$<%= number_with_delimiter(payment[:amount].to_i) %></td>
+          </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p><strong>EstimatePro</strong> - AI 기반 앱 개발 견적 서비스</p>
+    <p>이 견적서는 AI가 분석한 결과를 바탕으로 생성되었습니다.</p>
+    <p>생성일: <%= Time.current.strftime('%Y-%m-%d %H:%M:%S') %></p>
+  </div>
+</body>
+</html> 

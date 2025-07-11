@@ -1,0 +1,11 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  project: one
+  description: MyText
+  gpt_modules: 
+
+two:
+  project: two
+  description: MyText
+  gpt_modules: 

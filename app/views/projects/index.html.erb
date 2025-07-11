@@ -1,0 +1,126 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <!-- 페이지 헤더 -->
+  <div class="mb-8">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">내 프로젝트</h1>
+        <p class="text-gray-600">견적 요청한 프로젝트들을 관리하고 채팅으로 AI와 상담하세요</p>
+      </div>
+      <div class="mt-4 sm:mt-0 flex space-x-3">
+        <%= link_to "📋 견적 템플릿", estimate_templates_path, 
+                    class: "inline-flex items-center px-4 py-2 border border-blue-300 rounded-md text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+        <%= link_to "💬 새 프로젝트", new_project_path, 
+                    class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" %>
+      </div>
+    </div>
+  </div>
+
+  <!-- 프로젝트 카드 그리드 -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <% @projects.each do |project| %>
+      <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+        <!-- 프로젝트 헤더 -->
+        <div class="p-6 pb-4">
+          <div class="flex items-start justify-between mb-3">
+            <h3 class="text-xl font-bold text-gray-900 truncate flex-1 mr-3">
+              <%= project.title %>
+            </h3>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                         <%= case project.status
+                             when 'pending'
+                               'bg-yellow-100 text-yellow-800'
+                             when 'in_progress'  
+                               'bg-blue-100 text-blue-800'
+                             when 'completed'
+                               'bg-green-100 text-green-800'
+                             else
+                               'bg-gray-100 text-gray-800'
+                             end %>">
+              <%= project.status&.humanize || '대기중' %>
+            </span>
+          </div>
+          
+          <!-- 프로젝트 정보 -->
+          <div class="space-y-2 mb-4">
+            <div class="flex items-center text-sm text-gray-600">
+              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+              생성일: <%= project.created_at.strftime("%Y년 %m월 %d일") %>
+            </div>
+            
+            <div class="flex items-center text-sm text-gray-600">
+              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+              </svg>
+              메시지: <%= project.messages.count %>개
+            </div>
+            
+            <% if project.estimates.any? %>
+              <div class="flex items-center text-sm text-green-600">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                견적서 생성 완료
+              </div>
+            <% else %>
+              <div class="flex items-center text-sm text-gray-500">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                견적 요청 대기중
+              </div>
+            <% end %>
+          </div>
+        </div>
+        
+        <!-- 액션 버튼들 -->
+        <div class="px-6 pb-6">
+          <div class="flex space-x-2">
+            <%= link_to "💬 채팅", chat_path(project_id: project.id), 
+                        class: "flex-1 bg-blue-500 hover:bg-blue-600 text-white text-center py-2 px-3 rounded-lg text-sm font-medium transition-colors" %>
+            
+            <% if project.estimates.any? %>
+              <%= link_to "📄 견적서", project_path(project, format: :pdf), target: "_blank",
+                          class: "flex-1 bg-green-500 hover:bg-green-600 text-white text-center py-2 px-3 rounded-lg text-sm font-medium transition-colors" %>
+            <% else %>
+              <%= link_to "📝 상세", project_path(project),
+                          class: "flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 text-center py-2 px-3 rounded-lg text-sm font-medium transition-colors" %>
+            <% end %>
+          </div>
+          
+          <!-- 추가 액션 -->
+          <div class="flex justify-center mt-3 space-x-4 text-xs">
+            <%= link_to "수정", edit_project_path(project), 
+                        class: "text-blue-600 hover:text-blue-800 font-medium" %>
+            <%= link_to "삭제", project_path(project), method: :delete, 
+                        data: { confirm: "정말 삭제하시겠습니까?" }, 
+                        class: "text-red-600 hover:text-red-800 font-medium" %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- 프로젝트가 없는 경우 -->
+  <% if @projects.empty? %>
+    <div class="text-center py-16">
+      <div class="mx-auto w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mb-6">
+        <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+        </svg>
+      </div>
+      <h3 class="text-xl font-semibold text-gray-900 mb-2">아직 프로젝트가 없습니다</h3>
+      <p class="text-gray-600 mb-8 max-w-md mx-auto">
+        첫 번째 프로젝트를 만들어서 AI와 함께 견적을 받아보세요!
+      </p>
+      
+      <div class="flex flex-col sm:flex-row justify-center gap-4">
+        <%= link_to "💬 AI 채팅으로 견적 받기", new_project_path, 
+                    class: "inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" %>
+        <%= link_to "📋 템플릿으로 빠른 견적", estimate_templates_path, 
+                    class: "inline-flex items-center px-6 py-3 border border-blue-300 text-base font-medium rounded-md text-blue-700 bg-blue-50 hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" %>
+      </div>
+    </div>
+  <% end %>
+</div>

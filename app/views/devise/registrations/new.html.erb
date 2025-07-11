@@ -1,0 +1,330 @@
+<% content_for :head do %>
+  <style>
+    .registration-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      padding: 20px;
+    }
+      
+      .signup-container {
+        background: white;
+        border-radius: 12px;
+        padding: 32px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        width: 100%;
+        max-width: 400px;
+        margin: 0 auto;
+      }
+      
+      .logo-section {
+        text-align: center;
+        margin-bottom: 24px;
+      }
+      
+      .logo {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 12px;
+      }
+      
+      .logo-text {
+        font-size: 20px;
+        font-weight: bold;
+        color: white;
+      }
+      
+      .app-title {
+        font-size: 22px;
+        font-weight: bold;
+        color: #2563eb;
+        margin-bottom: 4px;
+      }
+      
+      .page-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 6px;
+      }
+      
+      .page-subtitle {
+        color: #6b7280;
+        font-size: 13px;
+        margin-bottom: 20px;
+      }
+      
+      .form-group {
+        margin-bottom: 16px;
+      }
+      
+      .form-label {
+        display: block;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 6px;
+        font-size: 13px;
+      }
+      
+      .form-input {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: border-color 0.3s ease;
+        background: white;
+        box-sizing: border-box;
+      }
+      
+      .form-input:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      }
+      
+      .form-help {
+        font-size: 11px;
+        color: #6b7280;
+        margin-top: 4px;
+      }
+      
+      .checkbox-group {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 20px;
+      }
+      
+      .checkbox-input {
+        width: 14px;
+        height: 14px;
+        margin-right: 6px;
+        margin-top: 2px;
+        accent-color: #2563eb;
+      }
+      
+      .checkbox-label {
+        font-size: 13px;
+        color: #1f2937;
+        line-height: 1.4;
+      }
+      
+      .signup-btn {
+        width: 100%;
+        padding: 11px;
+        background: #2563eb;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+        margin-bottom: 16px;
+      }
+      
+      .signup-btn:hover {
+        background: #1d4ed8;
+      }
+      
+      .signup-btn:disabled {
+        background: #9ca3af;
+        cursor: not-allowed;
+      }
+      
+      .divider {
+        text-align: center;
+        margin: 16px 0;
+        position: relative;
+      }
+      
+      .divider::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: #e5e7eb;
+      }
+      
+      .divider-text {
+        background: white;
+        padding: 0 12px;
+        color: #6b7280;
+        font-size: 12px;
+      }
+      
+      .links-section {
+        text-align: center;
+      }
+      
+      .links-section a {
+        color: #2563eb;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      
+      .links-section a:hover {
+        text-decoration: underline;
+      }
+      
+      .error-message {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 6px;
+        padding: 10px;
+        margin-bottom: 16px;
+        color: #dc2626;
+        font-size: 13px;
+      }
+      
+      .success-message {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 6px;
+        padding: 10px;
+        margin-bottom: 16px;
+        color: #16a34a;
+        font-size: 13px;
+      }
+      
+      @media (max-width: 480px) {
+        .signup-container {
+          padding: 24px;
+          max-width: 340px;
+        }
+      }
+      </style>
+<% end %>
+
+<div class="registration-page">
+  <div class="signup-container">
+    <div class="logo-section">
+      <div class="logo">
+        <span class="logo-text">EP</span>
+      </div>
+      <h1 class="app-title">EstimatePro</h1>
+      <h2 class="page-title">회원가입</h2>
+      <p class="page-subtitle">새 계정을 생성하여 서비스를 이용하세요</p>
+    </div>
+
+      <!-- 에러 메시지 표시 -->
+      <% if resource.errors.any? %>
+        <div class="error-message">
+          <% resource.errors.full_messages.each do |message| %>
+            <div><%= message %></div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <!-- 성공 메시지 표시 -->
+      <% if notice %>
+        <div class="success-message">
+          <%= notice %>
+        </div>
+      <% end %>
+
+      <%= form_with(model: resource, as: resource_name, url: registration_path(resource_name), local: true) do |form| %>
+        <div class="form-group">
+          <%= form.label :email, "이메일", class: "form-label" %>
+          <%= form.email_field :email, 
+              autofocus: true, 
+              autocomplete: "email",
+              placeholder: "your@email.com",
+              class: "form-input",
+              required: true %>
+        </div>
+
+        <div class="form-group">
+          <%= form.label :password, "비밀번호", class: "form-label" %>
+          <%= form.password_field :password, 
+              autocomplete: "new-password",
+              placeholder: "비밀번호를 입력하세요",
+              class: "form-input",
+              required: true %>
+          <% if @minimum_password_length %>
+            <div class="form-help">최소 <%= @minimum_password_length %>자 이상</div>
+          <% end %>
+        </div>
+
+        <div class="form-group">
+          <%= form.label :password_confirmation, "비밀번호 확인", class: "form-label" %>
+          <%= form.password_field :password_confirmation, 
+              autocomplete: "new-password",
+              placeholder: "비밀번호를 다시 입력하세요",
+              class: "form-input",
+              required: true %>
+        </div>
+
+        <div class="checkbox-group">
+          <%= form.check_box :terms_accepted, class: "checkbox-input", required: true %>
+          <%= form.label :terms_accepted, "이용약관 및 개인정보 처리방침에 동의", class: "checkbox-label" %>
+        </div>
+
+        <div class="form-group">
+          <%= form.submit "회원가입", class: "signup-btn" %>
+        </div>
+      <% end %>
+
+      <div class="divider">
+        <span class="divider-text">또는</span>
+      </div>
+
+      <div class="links-section">
+        <%= render "devise/shared/links" %>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const form = document.querySelector('form');
+      const submitButton = document.querySelector('.signup-btn');
+      
+      if (form && submitButton) {
+        form.addEventListener('submit', function(e) {
+          // 중복 제출 방지
+          if (submitButton.disabled) {
+            e.preventDefault();
+            return false;
+          }
+          
+          // 필수 필드 검증
+          const email = document.querySelector('input[type="email"]').value;
+          const password = document.querySelector('input[name="user[password]"]').value;
+          const passwordConfirmation = document.querySelector('input[name="user[password_confirmation]"]').value;
+          const termsAccepted = document.querySelector('input[name="user[terms_accepted]"]').checked;
+          
+          if (!email || !password || !passwordConfirmation) {
+            alert('모든 필드를 입력해주세요.');
+            e.preventDefault();
+            return false;
+          }
+          
+          if (password !== passwordConfirmation) {
+            alert('비밀번호가 일치하지 않습니다.');
+            e.preventDefault();
+            return false;
+          }
+          
+          if (!termsAccepted) {
+            alert('이용약관에 동의해주세요.');
+            e.preventDefault();
+            return false;
+          }
+          
+          submitButton.disabled = true;
+          submitButton.textContent = '가입 중...';
+        });
+      }
+    });
+  </script>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EstimatePro - 이메일 변경 알림</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      margin: 0;
+      padding: 0;
+      background-color: #f7fafc;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 40px 30px;
+      text-align: center;
+    }
+    .logo {
+      width: 60px;
+      height: 60px;
+      background-color: rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+    .logo-text {
+      font-size: 24px;
+      font-weight: bold;
+      color: white;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: bold;
+    }
+    .header p {
+      margin: 8px 0 0;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+    .content {
+      padding: 40px 30px;
+    }
+    .welcome {
+      font-size: 20px;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 24px;
+    }
+    .message {
+      font-size: 16px;
+      line-height: 1.6;
+      color: #4a5568;
+      margin-bottom: 32px;
+    }
+    .footer {
+      background-color: #f7fafc;
+      padding: 24px 30px;
+      text-align: center;
+      border-top: 1px solid #e2e8f0;
+    }
+    .footer p {
+      color: #718096;
+      font-size: 12px;
+      margin: 0;
+    }
+    .security-note {
+      background-color: #ebf8ff;
+      border-left: 4px solid #3182ce;
+      padding: 16px;
+      margin: 24px 0;
+      border-radius: 0 6px 6px 0;
+    }
+    .security-note p {
+      margin: 0;
+      color: #2d3748;
+      font-size: 14px;
+    }
+    .email-change-box {
+      background-color: #f7fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 24px 0;
+      text-align: center;
+    }
+    .email-change-box p {
+      margin: 0;
+      font-size: 16px;
+      color: #2d3748;
+    }
+    .new-email {
+      font-weight: 600;
+      color: #3182ce;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo">
+        <span class="logo-text">EP</span>
+      </div>
+      <h1>EstimatePro</h1>
+      <p>AI 기반 자동 견적 생성 시스템</p>
+    </div>
+    
+    <div class="content">
+      <div class="welcome">안녕하세요, <%= @email %>님! 👋</div>
+      
+      <div class="message">
+        <p>계정의 이메일 주소가 변경되었습니다. 📧</p>
+        
+        <% if @resource.try(:unconfirmed_email?) %>
+          <p>이메일 주소가 다음과 같이 변경 예정입니다:</p>
+          <div class="email-change-box">
+            <p>새 이메일 주소</p>
+            <p class="new-email"><%= @resource.unconfirmed_email %></p>
+            <p style="font-size: 14px; color: #718096; margin-top: 10px;">
+              새 이메일 주소로 발송된 인증 링크를 클릭하면 변경이 완료됩니다.
+            </p>
+          </div>
+        <% else %>
+          <p>이메일 주소가 다음과 같이 변경되었습니다:</p>
+          <div class="email-change-box">
+            <p>새 이메일 주소</p>
+            <p class="new-email"><%= @resource.email %></p>
+            <p style="font-size: 14px; color: #718096; margin-top: 10px;">
+              변경이 완료되었습니다.
+            </p>
+          </div>
+        <% end %>
+      </div>
+      
+      <div class="security-note">
+        <p><strong>🔒 보안 안내:</strong> 이메일 변경을 요청하지 않으셨다면 즉시 계정 보안을 확인하고 비밀번호를 변경해주세요. 의심스러운 활동이 있다면 고객지원팀에 문의해주세요.</p>
+      </div>
+    </div>
+    
+    <div class="footer">
+      <p>EstimatePro | AI 기반 자동 견적 생성 시스템</p>
+      <p>이 이메일은 자동으로 발송된 메일입니다. 답장하지 마세요.</p>
+    </div>
+  </div>
+</body>
+</html>
